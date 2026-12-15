@@ -1,39 +1,40 @@
 import { useMemo, useState } from 'react'
-import { STATUSES, PENDING_STATUSES } from '../lib/constants'
-import StatusBadge from '../components/StatusBadge'
+import { STAGES } from '../lib/constants'
+import { StatusBadge, StageBadge } from '../components/StatusBadge'
 import ApplicationForm from '../components/ApplicationForm'
 
 const SAMPLE_DATA = [
-  { company: 'Nimbus Labs', role: 'Frontend Engineer', status: 'Interview', jobFamily: 'Software Engineering', industry: 'Technology', appliedDate: '2025-11-28', notes: 'Tech interview scheduled' },
-  { company: 'Fjord Analytics', role: 'Data Analyst', status: 'Applied', jobFamily: 'Data & Analytics', industry: 'Technology', appliedDate: '2025-12-02', notes: '' },
-  { company: 'Beacon Health', role: 'Product Manager', status: 'Screening', jobFamily: 'Product', industry: 'Healthcare', appliedDate: '2025-12-05', notes: 'Recruiter call next week' },
-  { company: 'Marlowe Capital', role: 'Software Engineer', status: 'Offer', jobFamily: 'Software Engineering', industry: 'Finance', appliedDate: '2025-10-20', notes: 'Verbal offer, negotiating' },
-  { company: 'Solstice Energy', role: 'UX Designer', status: 'Rejected', jobFamily: 'Design', industry: 'Energy', appliedDate: '2025-11-10', notes: '' },
-  { company: 'Kite Retail', role: 'Growth Marketer', status: 'Applied', jobFamily: 'Marketing', industry: 'Retail & E-commerce', appliedDate: '2025-12-08', notes: '' },
-  { company: 'Halcyon Consulting', role: 'Business Analyst', status: 'Interview', jobFamily: 'Operations', industry: 'Consulting', appliedDate: '2025-11-15', notes: 'Case study round done' },
-  { company: 'Orbit Media', role: 'Backend Engineer', status: 'Accepted', jobFamily: 'Software Engineering', industry: 'Media & Entertainment', appliedDate: '2025-09-30', notes: 'Signed!' },
+  { company: 'Nimbus Labs', role: 'Frontend Engineer', stage: 'Manager Interview', status: 'Active', jobFamily: 'Program & Project Management', industry: 'Technology', appliedDate: '2026-11-28', notes: 'Tech interview scheduled' },
+  { company: 'Fjord Analytics', role: 'Data Analyst', stage: 'Applied', status: 'Active', jobFamily: 'Other', industry: 'Technology', appliedDate: '2026-12-02', notes: '' },
+  { company: 'Beacon Health', role: 'Product Manager', stage: 'Screening', status: 'Active', jobFamily: 'Program & Project Management', industry: 'Healthcare', appliedDate: '2026-12-05', notes: 'Recruiter call next week' },
+  { company: 'Marlowe Capital', role: 'Software Engineer', stage: 'Offer', status: 'Active', jobFamily: 'Other', industry: 'Finance & Insurance', appliedDate: '2026-10-20', notes: 'Verbal offer, negotiating' },
+  { company: 'Solstice Energy', role: 'UX Designer', stage: 'Manager Interview', status: 'Rejected', jobFamily: 'Other', industry: 'Energy', appliedDate: '2026-11-10', notes: '' },
+  { company: 'Kite Retail', role: 'Growth Marketer', stage: 'Applied', status: 'Active', jobFamily: 'Other', industry: 'Retail & E-commerce', appliedDate: '2026-12-08', notes: '' },
+  { company: 'Halcyon Consulting', role: 'Business Analyst', stage: 'Case Assignment', status: 'Active', jobFamily: 'Program & Project Management', industry: 'Consulting', appliedDate: '2026-11-15', notes: 'Case study round done' },
+  { company: 'Orbit Media', role: 'Backend Engineer', stage: 'Offer', status: 'Active', jobFamily: 'Other', industry: 'Media & Entertainment', appliedDate: '2026-09-30', notes: 'Signed!' },
 ]
 
 export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemove, onAddSample }) {
-  const [view, setView] = useState('pending')
+  const [view, setView] = useState('Active')
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('All')
+  const [stageFilter, setStageFilter] = useState('All')
   const [editing, setEditing] = useState(null)
   const [showForm, setShowForm] = useState(false)
 
   const visible = useMemo(() => {
     return applications
-      .filter((a) => (view === 'pending' ? PENDING_STATUSES.includes(a.status) : true))
-      .filter((a) => (statusFilter === 'All' ? true : a.status === statusFilter))
+      .filter((a) => (view === 'all' ? true : a.status === view))
+      .filter((a) => (stageFilter === 'All' ? true : a.stage === stageFilter))
       .filter((a) => {
         const q = search.trim().toLowerCase()
         if (!q) return true
         return [a.company, a.role, a.jobFamily, a.industry].some((v) => v?.toLowerCase().includes(q))
       })
       .sort((a, b) => (b.appliedDate ?? '').localeCompare(a.appliedDate ?? ''))
-  }, [applications, view, search, statusFilter])
+  }, [applications, view, search, stageFilter])
 
-  const pendingCount = applications.filter((a) => PENDING_STATUSES.includes(a.status)).length
+  const activeCount = applications.filter((a) => a.status === 'Active').length
+  const rejectedCount = applications.filter((a) => a.status === 'Rejected').length
 
   return (
     <div>
@@ -41,7 +42,7 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
         <div>
           <h1>Applications</h1>
           <p className="subtitle">
-            {pendingCount} pending · {applications.length} total
+            {activeCount} active · {rejectedCount} rejected · {applications.length} total
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => setShowForm(true)}>
@@ -63,8 +64,11 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
         <>
           <div className="toolbar">
             <div className="segmented">
-              <button className={view === 'pending' ? 'active' : ''} onClick={() => setView('pending')}>
-                Pending
+              <button className={view === 'Active' ? 'active' : ''} onClick={() => setView('Active')}>
+                Active
+              </button>
+              <button className={view === 'Rejected' ? 'active' : ''} onClick={() => setView('Rejected')}>
+                Rejected
               </button>
               <button className={view === 'all' ? 'active' : ''} onClick={() => setView('all')}>
                 All
@@ -77,11 +81,11 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
               placeholder="Search company, role, family…"
             />
             <div className="chips">
-              {['All', ...STATUSES].map((s) => (
+              {['All', ...STAGES].map((s) => (
                 <button
                   key={s}
-                  className={`chip ${statusFilter === s ? 'chip-active' : ''}`}
-                  onClick={() => setStatusFilter(s)}
+                  className={`chip ${stageFilter === s ? 'chip-active' : ''}`}
+                  onClick={() => setStageFilter(s)}
                 >
                   {s}
                 </button>
@@ -95,6 +99,7 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
                 <tr>
                   <th>Company</th>
                   <th>Role</th>
+                  <th>Stage</th>
                   <th>Status</th>
                   <th>Job family</th>
                   <th>Industry</th>
@@ -107,6 +112,9 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
                   <tr key={a.id}>
                     <td className="cell-strong">{a.company}</td>
                     <td>{a.role || '—'}</td>
+                    <td>
+                      <StageBadge stage={a.stage} />
+                    </td>
                     <td>
                       <StatusBadge status={a.status} />
                     </td>
@@ -125,7 +133,7 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
                 ))}
                 {visible.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="empty-row">
+                    <td colSpan={8} className="empty-row">
                       No applications match your filters.
                     </td>
                   </tr>

@@ -1,8 +1,18 @@
-export const STATUSES = ['Applied', 'Screening', 'Interview', 'Offer', 'Rejected', 'Accepted']
+export const STAGES = [
+  'Applied',
+  'Screening',
+  'Manager Interview',
+  'Case Assignment',
+  'Team Interview',
+  'N+1 Interview',
+  'N+2 Interview',
+  'Offer',
+]
 
-export const PENDING_STATUSES = ['Applied', 'Screening', 'Interview', 'Offer']
+export const STATUSES = ['Active', 'Rejected']
 
-export const FUNNEL_STAGES = ['Applied', 'Screening', 'Interview', 'Offer']
+export const DEFAULT_STAGE = 'Applied'
+export const DEFAULT_STATUS = 'Active'
 
 export const JOB_FAMILIES = [
   'Learning & Development',
@@ -28,10 +38,17 @@ export const INDUSTRIES = [
 ]
 
 export const STATUS_STYLES = {
-  Applied: 'status-applied',
-  Screening: 'status-screening',
-  Interview: 'status-interview',
-  Offer: 'status-offer',
+  Active: 'status-active',
   Rejected: 'status-rejected',
-  Accepted: 'status-accepted',
+}
+
+export const STAGE_STYLES = {
+  Applied: 'stage-0',
+  Screening: 'stage-1',
+  'Manager Interview': 'stage-2',
+  'Case Assignment': 'stage-3',
+  'Team Interview': 'stage-4',
+  'N+1 Interview': 'stage-5',
+  'N+2 Interview': 'stage-6',
+  Offer: 'stage-7',
 }

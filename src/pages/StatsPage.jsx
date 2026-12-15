@@ -1,11 +1,6 @@
 import { useMemo } from 'react'
-import { FUNNEL_STAGES, PENDING_STATUSES } from '../lib/constants'
-
-const REACHED_INDEX = { Applied: 0, Screening: 1, Interview: 2, Offer: 3, Accepted: 3, Rejected: 0 }
-
-function stageReached(status, stageIndex) {
-  return (REACHED_INDEX[status] ?? 0) >= stageIndex
-}
+import { STAGES } from '../lib/constants'
+import SankeyChart from '../components/SankeyChart'
 
 function pct(part, whole) {
   if (!whole) return 0
@@ -52,17 +47,21 @@ function Breakdown({ title, rows }) {
 
 export default function StatsPage({ applications }) {
   const stats = useMemo(() => {
+    const stageIdx = (a) => {
+      const i = STAGES.indexOf(a.stage)
+      return i === -1 ? 0 : i
+    }
     const total = applications.length
-    const pending = applications.filter((a) => PENDING_STATUSES.includes(a.status)).length
-    const stageCounts = FUNNEL_STAGES.map((_, i) => applications.filter((a) => stageReached(a.status, i)).length)
-    const interviews = applications.filter((a) => stageReached(a.status, 2)).length
-    const offers = applications.filter((a) => a.status === 'Offer' || a.status === 'Accepted').length
-    const responded = applications.filter((a) => a.status !== 'Applied').length
+    const active = applications.filter((a) => a.status === 'Active').length
+    const rejected = total - active
+    const reached = STAGES.map((_, i) => applications.filter((a) => stageIdx(a) >= i).length)
+    const offers = reached[STAGES.length - 1]
+    const responded = applications.filter((a) => a.status === 'Rejected' || stageIdx(a) > 0).length
     return {
       total,
-      pending,
-      stageCounts,
-      interviews,
+      active,
+      rejected,
+      reached,
       offers,
       responseRate: pct(responded, total),
       byFamily: countBy(applications, 'jobFamily'),
@@ -98,18 +97,27 @@ export default function StatsPage({ applications }) {
 
       <div className="kpi-grid">
         <KpiCard label="Total applications" value={stats.total} />
-        <KpiCard label="Pending" value={stats.pending} hint="still in play" />
-        <KpiCard label="Interviews" value={stats.interviews} hint="reached interview stage" />
-        <KpiCard label="Offers" value={stats.offers} accent />
-        <KpiCard label="Response rate" value={`${stats.responseRate}%`} hint="heard back" />
+        <KpiCard label="Active" value={stats.active} hint="still in play" />
+        <KpiCard label="Rejected" value={stats.rejected} />
+        <KpiCard label="Reached offer" value={stats.offers} accent />
+        <KpiCard label="Response rate" value={`${stats.responseRate}%`} hint="moved past applied" />
+      </div>
+
+      <div className="card sankey-card">
+        <h3>Stage flows</h3>
+        <p className="funnel-note">
+          Each column is a recruitment stage; ribbon width is the number of applications that reached it. Red ribbons
+          drop into Rejected at the stage where it happened — a rejected application sits at the last stage it reached.
+        </p>
+        <SankeyChart applications={applications} />
       </div>
 
       <div className="card funnel">
-        <h3>Application funnel</h3>
-        <p className="funnel-note">Counts assume a rejected application is only known to have reached the applied stage.</p>
-        {FUNNEL_STAGES.map((stage, i) => {
-          const count = stats.stageCounts[i]
-          const prev = i === 0 ? null : stats.stageCounts[i - 1]
+        <h3>Funnel by stage</h3>
+        <p className="funnel-note">Counts include active and rejected applications that reached each stage.</p>
+        {STAGES.map((stage, i) => {
+          const count = stats.reached[i]
+          const prev = i === 0 ? null : stats.reached[i - 1]
           const width = stats.total ? Math.max((count / stats.total) * 100, 6) : 0
           return (
             <div className="funnel-stage" key={stage}>

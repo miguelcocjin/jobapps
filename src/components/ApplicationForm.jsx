@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { STATUSES, JOB_FAMILIES, INDUSTRIES } from '../lib/constants'
+import { STAGES, STATUSES, DEFAULT_STAGE, DEFAULT_STATUS, JOB_FAMILIES, INDUSTRIES } from '../lib/constants'
 
 const EMPTY = {
   company: '',
   role: '',
-  status: 'Applied',
+  stage: DEFAULT_STAGE,
+  status: DEFAULT_STATUS,
   jobFamily: JOB_FAMILIES[0],
   industry: INDUSTRIES[0],
   appliedDate: new Date().toISOString().slice(0, 10),
@@ -36,6 +37,16 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }) {
             <input value={form.role} onChange={set('role')} placeholder="Frontend Engineer" />
           </label>
           <label className="field">
+            <span>Stage</span>
+            <select value={form.stage} onChange={set('stage')}>
+              {STAGES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
             <span>Status</span>
             <select value={form.status} onChange={set('status')}>
               {STATUSES.map((s) => (
@@ -59,7 +70,7 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }) {
               ))}
             </select>
           </label>
-          <label className="field">
+          <label className="field field-full">
             <span>Industry</span>
             <select value={form.industry} onChange={set('industry')}>
               {INDUSTRIES.map((i) => (
@@ -74,6 +85,7 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }) {
             <textarea value={form.notes} onChange={set('notes')} rows={3} placeholder="Referral, recruiter name, next steps…" />
           </label>
         </div>
+        <p className="form-hint">Rejected applications stay at the last stage they reached.</p>
         <div className="modal-actions">
           <button type="button" className="btn btn-ghost" onClick={onCancel}>
             Cancel
