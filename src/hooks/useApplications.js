@@ -4,16 +4,20 @@ import seedData from '../data/applications.json'
 const STORAGE_KEY = 'jobapps.applications.v2'
 
 function load() {
+  let stored = null
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed
+      if (Array.isArray(parsed)) stored = parsed
     }
   } catch {
-    return [...seedData]
+    stored = null
   }
-  return [...seedData]
+  if (!stored) return [...seedData]
+  const known = new Set(stored.map((a) => a.id))
+  const additions = seedData.filter((a) => !known.has(a.id))
+  return [...additions, ...stored]
 }
 
 export function useApplications() {
