@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import seedData from '../data/applications.json'
 
-const STORAGE_KEY = 'jobapps.applications.v1'
+const STORAGE_KEY = 'jobapps.applications.v2'
 
 function load() {
   try {
