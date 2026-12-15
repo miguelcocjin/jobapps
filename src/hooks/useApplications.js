@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
+import seedData from '../data/applications.json'
 
 const STORAGE_KEY = 'jobapps.applications.v1'
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) return parsed
+    }
   } catch {
-    return []
+    return [...seedData]
   }
+  return [...seedData]
 }
 
 export function useApplications() {

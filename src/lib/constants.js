@@ -5,21 +5,17 @@ export const PENDING_STATUSES = ['Applied', 'Screening', 'Interview', 'Offer']
 export const FUNNEL_STAGES = ['Applied', 'Screening', 'Interview', 'Offer']
 
 export const JOB_FAMILIES = [
-  'Software Engineering',
-  'Data & Analytics',
-  'Product',
-  'Design',
-  'Marketing',
-  'Sales',
+  'Learning & Development',
+  'Talent & People',
+  'Change & Transformation',
+  'Program & Project Management',
   'Operations',
-  'Finance',
-  'HR',
   'Other',
 ]
 
 export const INDUSTRIES = [
   'Technology',
-  'Finance',
+  'Finance & Insurance',
   'Consulting',
   'Healthcare',
   'Retail & E-commerce',
