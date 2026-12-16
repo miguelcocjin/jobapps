@@ -111,8 +111,9 @@ export default function StatsPage({ applications }) {
       <div className="card sankey-card">
         <h3>Stage flows</h3>
         <p className="funnel-note">
-          Each column is a recruitment stage; ribbon width is the number of applications that reached it. Red ribbons
-          drop into Rejected at the stage where it happened — a rejected application sits at the last stage it reached.
+          Each column is a recruitment stage; its height is the number of applications that reached it. The red block at
+          the bottom of a column marks applications rejected at that stage, and the ribbon flowing to the next column is
+          everyone still moving forward. Hover for exact counts.
         </p>
         <SankeyChart applications={applications} />
       </div>

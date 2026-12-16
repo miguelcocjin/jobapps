@@ -714,6 +714,14 @@ tbody tr:hover {
   font-variant-numeric: tabular-nums;
 }
 
+.sankey-reject-count {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #fff;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .form-hint {
   margin: 14px 0 0;
   font-size: 0.8rem;
