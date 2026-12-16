@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { STAGES, STATUSES, DEFAULT_STAGE, DEFAULT_STATUS, JOB_FAMILIES, INDUSTRIES } from '../lib/constants'
+import { DEFAULT_STAGE, DEFAULT_STATUS, JOB_FAMILIES } from '../lib/constants'
+import { useSettings } from '../hooks/useSettings'
 
 const EMPTY = {
   company: '',
@@ -7,13 +8,22 @@ const EMPTY = {
   stage: DEFAULT_STAGE,
   status: DEFAULT_STATUS,
   jobFamily: JOB_FAMILIES[0],
-  industry: INDUSTRIES[0],
+  industry: null,
   appliedDate: new Date().toISOString().slice(0, 10),
   notes: '',
 }
 
 export default function ApplicationForm({ initial, onSubmit, onCancel }) {
-  const [form, setForm] = useState(initial ?? EMPTY)
+  const { stages, statuses, industries } = useSettings()
+  const [form, setForm] = useState(() => {
+    const base = initial ?? EMPTY
+    return {
+      ...base,
+      stage: stages.includes(base.stage) ? base.stage : stages[0],
+      status: statuses.includes(base.status) ? base.status : statuses[0],
+      industry: base.industry ?? industries[0],
+    }
+  })
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
 
@@ -39,7 +49,7 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }) {
           <label className="field">
             <span>Stage</span>
             <select value={form.stage} onChange={set('stage')}>
-              {STAGES.map((s) => (
+              {stages.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -49,7 +59,7 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }) {
           <label className="field">
             <span>Status</span>
             <select value={form.status} onChange={set('status')}>
-              {STATUSES.map((s) => (
+              {statuses.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -73,7 +83,7 @@ export default function ApplicationForm({ initial, onSubmit, onCancel }) {
           <label className="field field-full">
             <span>Industry</span>
             <select value={form.industry} onChange={set('industry')}>
-              {INDUSTRIES.map((i) => (
+              {industries.map((i) => (
                 <option key={i} value={i}>
                   {i}
                 </option>

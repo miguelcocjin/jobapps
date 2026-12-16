@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { STAGES } from '../lib/constants'
+import { useSettings } from '../hooks/useSettings'
 import { StatusBadge, StageBadge } from '../components/StatusBadge'
 import ApplicationForm from '../components/ApplicationForm'
 
@@ -15,26 +15,30 @@ const SAMPLE_DATA = [
 ]
 
 export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemove, onAddSample }) {
-  const [view, setView] = useState('Active')
+  const { stages, statuses, industries } = useSettings()
+  const [view, setView] = useState(statuses[0])
   const [search, setSearch] = useState('')
   const [stageFilter, setStageFilter] = useState('All')
+  const [industryFilter, setIndustryFilter] = useState('All')
   const [editing, setEditing] = useState(null)
   const [showForm, setShowForm] = useState(false)
+
+  const views = [...statuses, 'all']
 
   const visible = useMemo(() => {
     return applications
       .filter((a) => (view === 'all' ? true : a.status === view))
       .filter((a) => (stageFilter === 'All' ? true : a.stage === stageFilter))
+      .filter((a) => (industryFilter === 'All' ? true : a.industry === industryFilter))
       .filter((a) => {
         const q = search.trim().toLowerCase()
         if (!q) return true
         return [a.company, a.role, a.jobFamily, a.industry].some((v) => v?.toLowerCase().includes(q))
       })
       .sort((a, b) => (b.appliedDate ?? '').localeCompare(a.appliedDate ?? ''))
-  }, [applications, view, search, stageFilter])
+  }, [applications, view, search, stageFilter, industryFilter])
 
-  const activeCount = applications.filter((a) => a.status === 'Active').length
-  const rejectedCount = applications.filter((a) => a.status === 'Rejected').length
+  const countByStatus = (status) => applications.filter((a) => a.status === status).length
 
   return (
     <div>
@@ -42,7 +46,7 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
         <div>
           <h1>Applications</h1>
           <p className="subtitle">
-            {activeCount} active · {rejectedCount} rejected · {applications.length} total
+            {statuses.map((s) => `${countByStatus(s)} ${s.toLowerCase()}`).join(' · ')} · {applications.length} total
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => setShowForm(true)}>
@@ -64,15 +68,11 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
         <>
           <div className="toolbar">
             <div className="segmented">
-              <button className={view === 'Active' ? 'active' : ''} onClick={() => setView('Active')}>
-                Active
-              </button>
-              <button className={view === 'Rejected' ? 'active' : ''} onClick={() => setView('Rejected')}>
-                Rejected
-              </button>
-              <button className={view === 'all' ? 'active' : ''} onClick={() => setView('all')}>
-                All
-              </button>
+              {views.map((v) => (
+                <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
+                  {v === 'all' ? 'All' : v}
+                </button>
+              ))}
             </div>
             <input
               className="search"
@@ -80,8 +80,21 @@ export default function ApplicationsPage({ applications, onAdd, onUpdate, onRemo
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search company, role, family…"
             />
+            <select
+              className="filter-select"
+              value={industryFilter}
+              onChange={(e) => setIndustryFilter(e.target.value)}
+              aria-label="Filter by industry"
+            >
+              <option value="All">All industries</option>
+              {industries.map((i) => (
+                <option key={i} value={i}>
+                  {i}
+                </option>
+              ))}
+            </select>
             <div className="chips">
-              {['All', ...STAGES].map((s) => (
+              {['All', ...stages].map((s) => (
                 <button
                   key={s}
                   className={`chip ${stageFilter === s ? 'chip-active' : ''}`}

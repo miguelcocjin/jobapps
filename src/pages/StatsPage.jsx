@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { STAGES } from '../lib/constants'
+import { useSettings } from '../hooks/useSettings'
 import SankeyChart from '../components/SankeyChart'
 
 function pct(part, whole) {
@@ -46,28 +46,32 @@ function Breakdown({ title, rows }) {
 }
 
 export default function StatsPage({ applications }) {
+  const { stages, statuses } = useSettings()
+
   const stats = useMemo(() => {
+    const activeStatus = statuses[0]
     const stageIdx = (a) => {
-      const i = STAGES.indexOf(a.stage)
+      const i = stages.indexOf(a.stage)
       return i === -1 ? 0 : i
     }
     const total = applications.length
-    const active = applications.filter((a) => a.status === 'Active').length
-    const rejected = total - active
-    const reached = STAGES.map((_, i) => applications.filter((a) => stageIdx(a) >= i).length)
-    const offers = reached[STAGES.length - 1]
-    const responded = applications.filter((a) => a.status === 'Rejected' || stageIdx(a) > 0).length
+    const byStatus = statuses.map((status) => ({
+      status,
+      count: applications.filter((a) => a.status === status).length,
+    }))
+    const reached = stages.map((_, i) => applications.filter((a) => stageIdx(a) >= i).length)
+    const offers = reached[stages.length - 1]
+    const responded = applications.filter((a) => a.status !== activeStatus || stageIdx(a) > 0).length
     return {
       total,
-      active,
-      rejected,
+      byStatus,
       reached,
       offers,
       responseRate: pct(responded, total),
       byFamily: countBy(applications, 'jobFamily'),
       byIndustry: countBy(applications, 'industry'),
     }
-  }, [applications])
+  }, [applications, stages, statuses])
 
   if (applications.length === 0) {
     return (
@@ -97,9 +101,10 @@ export default function StatsPage({ applications }) {
 
       <div className="kpi-grid">
         <KpiCard label="Total applications" value={stats.total} />
-        <KpiCard label="Active" value={stats.active} hint="still in play" />
-        <KpiCard label="Rejected" value={stats.rejected} />
-        <KpiCard label="Reached offer" value={stats.offers} accent />
+        {stats.byStatus.map(({ status, count }) => (
+          <KpiCard key={status} label={status} value={count} hint={status === statuses[0] ? 'in progress' : 'not continuing'} />
+        ))}
+        <KpiCard label={`Reached ${stages[stages.length - 1]}`} value={stats.offers} accent />
         <KpiCard label="Response rate" value={`${stats.responseRate}%`} hint="moved past applied" />
       </div>
 
@@ -115,7 +120,7 @@ export default function StatsPage({ applications }) {
       <div className="card funnel">
         <h3>Funnel by stage</h3>
         <p className="funnel-note">Counts include active and rejected applications that reached each stage.</p>
-        {STAGES.map((stage, i) => {
+        {stages.map((stage, i) => {
           const count = stats.reached[i]
           const prev = i === 0 ? null : stats.reached[i - 1]
           const width = stats.total ? Math.max((count / stats.total) * 100, 6) : 0
@@ -128,7 +133,7 @@ export default function StatsPage({ applications }) {
                 </span>
               </div>
               <div className="funnel-track">
-                <div className={`funnel-fill funnel-fill-${i}`} style={{ width: `${width}%` }} />
+                <div className={`funnel-fill funnel-fill-${i % 8}`} style={{ width: `${width}%` }} />
               </div>
             </div>
           )

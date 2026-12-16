@@ -10,6 +10,22 @@
   --green: #16a34a;
   --radius: 14px;
   --shadow: 0 1px 3px rgba(27, 30, 43, 0.06), 0 8px 24px rgba(27, 30, 43, 0.05);
+  --hover-row: #fafbff;
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme='dark'] {
+  --bg: #12141d;
+  --surface: #1b1e2b;
+  --text: #e8eaf3;
+  --text-muted: #9aa0b5;
+  --border: #2b3044;
+  --accent: #818cf8;
+  --accent-strong: #a5b4fc;
+  --accent-soft: #262b48;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --hover-row: #20243a;
+  --topbar-bg: rgba(18, 20, 29, 0.85);
 }
 
 *,
@@ -42,7 +58,7 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--topbar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -185,6 +201,10 @@ h3 {
   background: #e2e5fd;
 }
 
+:root[data-theme='dark'] .btn-secondary:hover {
+  background: #2f3554;
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--text-muted);
@@ -209,6 +229,11 @@ h3 {
 .icon-btn:hover {
   opacity: 1;
   background: var(--bg);
+}
+
+.icon-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
 }
 
 /* Toolbar */
@@ -259,6 +284,24 @@ h3 {
 }
 
 .search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.filter-select {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filter-select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
@@ -331,7 +374,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #fafbff;
+  background: var(--hover-row);
 }
 
 .cell-strong {
@@ -364,14 +407,24 @@ tbody tr:hover {
   letter-spacing: 0.01em;
 }
 
-.status-active {
+.status-0 {
   background: #dcfce7;
   color: #15803d;
 }
 
-.status-rejected {
+.status-1 {
   background: #fee2e2;
   color: #b91c1c;
+}
+
+.status-2 {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-3 {
+  background: #fef3c7;
+  color: #b45309;
 }
 
 /* Stage badges */
@@ -665,6 +718,71 @@ tbody tr:hover {
   margin: 14px 0 0;
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+
+/* Settings */
+.settings-card {
+  margin-bottom: 16px;
+}
+
+.settings-hint {
+  margin: -8px 0 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.option-list {
+  border-top: 1px solid var(--border);
+}
+
+.option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.option-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.option-add input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  font-family: inherit;
+  outline: none;
+  transition: border 0.15s ease, box-shadow 0.15s ease;
+}
+
+.option-add input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.settings-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.settings-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  max-width: 560px;
 }
 
 /* Breakdowns */

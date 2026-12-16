@@ -36,19 +36,3 @@ export const INDUSTRIES = [
   'Government',
   'Other',
 ]
-
-export const STATUS_STYLES = {
-  Active: 'status-active',
-  Rejected: 'status-rejected',
-}
-
-export const STAGE_STYLES = {
-  Applied: 'stage-0',
-  Screening: 'stage-1',
-  'Manager Interview': 'stage-2',
-  'Case Assignment': 'stage-3',
-  'Team Interview': 'stage-4',
-  'N+1 Interview': 'stage-5',
-  'N+2 Interview': 'stage-6',
-  Offer: 'stage-7',
-}

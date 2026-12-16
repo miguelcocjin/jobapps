@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useApplications } from './hooks/useApplications'
+import { SettingsProvider } from './hooks/useSettings'
 import ApplicationsPage from './pages/ApplicationsPage'
 import StatsPage from './pages/StatsPage'
+import SettingsPage from './pages/SettingsPage'
 
-export default function App() {
+function Shell() {
   const [page, setPage] = useState('applications')
   const { applications, addApplication, updateApplication, removeApplication, addSampleData } = useApplications()
 
@@ -25,11 +27,14 @@ export default function App() {
             <button className={`nav-btn ${page === 'stats' ? 'nav-active' : ''}`} onClick={() => setPage('stats')}>
               Statistics
             </button>
+            <button className={`nav-btn ${page === 'settings' ? 'nav-active' : ''}`} onClick={() => setPage('settings')}>
+              Settings
+            </button>
           </nav>
         </div>
       </header>
       <main className="container">
-        {page === 'applications' ? (
+        {page === 'applications' && (
           <ApplicationsPage
             applications={applications}
             onAdd={addApplication}
@@ -37,10 +42,18 @@ export default function App() {
             onRemove={removeApplication}
             onAddSample={addSampleData}
           />
-        ) : (
-          <StatsPage applications={applications} />
         )}
+        {page === 'stats' && <StatsPage applications={applications} />}
+        {page === 'settings' && <SettingsPage />}
       </main>
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <SettingsProvider>
+      <Shell />
+    </SettingsProvider>
   )
 }
